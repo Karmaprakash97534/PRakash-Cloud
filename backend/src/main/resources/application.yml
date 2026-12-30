@@ -33,6 +33,14 @@ management:
         enabled: true
       show-details: never
 
+prakash:
+  cloud:
+    security:
+      jwt:
+        # Must be a Base64-encoded random secret containing at least 32 bytes.
+        secret-base64: ${JWT_SECRET_BASE64}
+        access-token-minutes: 15
+
 info:
   app:
     name: PRakash Cloud Platform API
