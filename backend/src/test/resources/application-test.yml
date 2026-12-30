@@ -9,3 +9,10 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: true
+
+prakash:
+  cloud:
+    security:
+      jwt:
+        secret-base64: dGVzdC1vbmx5LXNlY3JldC1hdC1sZWFzdC0zMi1ieXRlcy1sb25n
+        access-token-minutes: 15
