@@ -2,6 +2,8 @@ package com.prakashcloud.identity;
 
 import com.prakashcloud.security.JwtService;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,7 +30,7 @@ public class AuthService {
     public AuthResponse register(String email, String displayName, String password) {
         String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
         if (users.existsByEmailNormalized(normalizedEmail)) {
-            throw new IllegalArgumentException("An account with this email already exists");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists");
         }
         UUID userId = UUID.randomUUID();
         String safeName = displayName.trim();
@@ -52,9 +54,9 @@ public class AuthService {
     public AuthResponse login(String email, String password) {
         String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
         AppUser user = users.findByEmailNormalized(normalizedEmail)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
         if (!"ACTIVE".equals(user.getStatus()) || !passwordEncoder.matches(password, user.getPasswordHash())) {
-            throw new IllegalArgumentException("Invalid email or password");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
         return new AuthResponse(user.getId(), user.getEmail(), user.getDisplayName(),
                 jwtService.issueAccessToken(user.getId(), user.getEmailNormalized()), "Bearer",
